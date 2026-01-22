@@ -1,46 +1,76 @@
 import aiohttp
 import asyncio
 
-# Kesh uchun oddiy o'zgaruvchilar
-CACHED_RATES = None
+CACHED_DATA = None
 LAST_FETCH_TIME = 0
-CACHE_DURATION = 3600  # 1 soat davomida eskisini ishlatish
+CACHE_DURATION = 3600
+
+# --- BAYROQLAR XARITASI (O'zimiz qo'lda yozdik) ---
+FLAGS = {
+    "AED": "🇦🇪", "AFN": "🇦🇫", "AMD": "🇦🇲", "ARS": "🇦🇷", "AUD": "🇦🇺", 
+    "AZN": "🇦🇿", "BDT": "🇧🇩", "BGN": "🇧🇬", "BHD": "🇧🇭", "BND": "🇧🇳", 
+    "BRL": "🇧🇷", "BYN": "🇧🇾", "CAD": "🇨🇦", "CHF": "🇨🇭", "CNY": "🇨🇳", 
+    "CUP": "🇨🇺", "CZK": "🇨🇿", "DKK": "🇩🇰", "DZD": "🇩🇿", "EGP": "🇪🇬", 
+    "EUR": "🇪🇺", "GBP": "🇬🇧", "GEL": "🇬🇪", "HKD": "🇭🇰", "HUF": "🇭🇺", 
+    "IDR": "🇮🇩", "ILS": "🇮🇱", "INR": "🇮🇳", "IRR": "🇮🇷", "ISK": "🇮🇸", 
+    "IQD": "🇮🇶", "JOD": "🇯🇴", "JPY": "🇯🇵", "KGS": "🇰🇬", "KHR": "🇰🇭", 
+    "KRW": "🇰🇷", "LAK": "🇱🇦", "KZT": "🇰🇿", "KWD": "🇰🇼", "LBP": "🇱🇧", 
+    "LYD": "🇱🇾", "MAD": "🇲🇦", "MDL": "🇲🇩", "MMK": "🇲🇲", "MNT": "🇲🇳", 
+    "MYR": "🇲🇾", "NOK": "🇳🇴", "MXN": "🇲🇽", "NZD": "🇳🇿", "OMR": "🇴🇲", 
+    "PHP": "🇵🇭", "PKR": "🇵🇰", "PLN": "🇵🇱", "QAR": "🇶🇦", "RON": "🇷🇴", 
+    "RSD": "🇷🇸", "RUB": "🇷🇺", "SAR": "🇸🇦", "SDG": "🇸🇩", "SEK": "🇸🇪", 
+    "SGD": "🇸🇬", "SYP": "🇸🇾", "THB": "🇹🇭", "TJS": "🇹🇯", "TMT": "🇹🇲", 
+    "TND": "🇹🇳", "TRY": "🇹🇷", "UAH": "🇺🇦", "USD": "🇺🇸", "UYU": "🇺🇾", 
+    "UZS": "🇺🇿", "VES": "🇻🇪", "VND": "🇻🇳", "YER": "🇾🇪", "ZAR": "🇿🇦", 
+    }
+
+
 
 async def get_exchange_data():
-    """Barcha valyutalarni olib keladi va keshlaydi"""
-    global CACHED_RATES, LAST_FETCH_TIME
-    
+    global CACHED_DATA, LAST_FETCH_TIME
     current_time = asyncio.get_running_loop().time()
     
-    # Agar kesh mavjud bo'lsa va vaqti o'tmagan bo'lsa, o'shani qaytar
-    if CACHED_RATES and (current_time - LAST_FETCH_TIME < CACHE_DURATION):
-        return CACHED_RATES
+    if CACHED_DATA and (current_time - LAST_FETCH_TIME < CACHE_DURATION):
+        return CACHED_DATA
 
     url = "https://cbu.uz/uz/arkhiv-kursov-valyut/json/"
     async with aiohttp.ClientSession() as session:
         try:
             async with session.get(url) as response:
                 if response.status == 200:
-                    data = await response.json()
-                    # Ro'yxatni lug'atga (dict) o'giramiz qidirish tez bo'lishi uchun
-                    # Masalan: {"USD": 12400.00, "EUR": 13500.00}
-                    CACHED_RATES = {item['Ccy']: float(item['Rate']) for item in data}
+                    raw_data = await response.json()
+                    
+                    CACHED_DATA = {}
+                    for item in raw_data:
+                        code = item['Ccy']
+                        # Agar bizning ro'yxatda bayroq bo'lsa o'shani olamiz,
+                        # bo'lmasa umumiy '🏳️' bayrog'ini qo'yamiz.
+                        flag = FLAGS.get(code, "🏳️") 
+                        
+                        CACHED_DATA[code] = {
+                            "rate": float(item['Rate']),
+                            "name": item['CcyNm_UZ'],
+                            "flag": flag  # <--- YANGI MAYDON
+                        }
+                        
                     LAST_FETCH_TIME = current_time
-                    return CACHED_RATES
+                    return CACHED_DATA
         except Exception as e:
             print(f"API xatosi: {e}")
-            return CACHED_RATES # Xato bo'lsa eski keshni qaytarib turamiz
+            return CACHED_DATA
 
     return None
 
 async def get_rate(currency_code):
-    rates = await get_exchange_data()
-    if rates and currency_code in rates:
-        return rates[currency_code]
+    data = await get_exchange_data()
+    if data and currency_code in data:
+        return data[currency_code]['rate']
     return None
 
-# Test qilish uchun
-if __name__ == "__main__":
-    async def test():
-        print(await get_rate("USD"))
-    asyncio.run(test())
+async def get_all_currencies():
+    data = await get_exchange_data()
+    if not data:
+        return []
+    
+    # Endi frontendga bayroqni ham yuboramiz
+    return [{"code": code, "name": info["name"], "flag": info["flag"]} for code, info in data.items()]

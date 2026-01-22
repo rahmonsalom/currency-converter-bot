@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from database import create_table, get_stats, get_all_users
 from bot import bot, dp
-from exchange import get_rate
+from exchange import get_rate, get_all_currencies
 
 class ConvertRequest(BaseModel):
     amount: float
@@ -80,6 +80,11 @@ async def convert_currency(data: ConvertRequest):
 async def api_stats():
     count = await get_stats()
     return {"users_count": count}
+
+@app.get("/api/currencies")
+async def get_currencies_list():
+    currencies = await get_all_currencies()
+    return currencies
 
 @app.post("/api/broadcast")
 async def api_broadcast(data: BroadcastRequest):

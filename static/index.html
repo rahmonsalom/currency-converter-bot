@@ -3,237 +3,390 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Valyuta Pro</title>
+    <title>Valyuta App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        /* --- DIZAYN QISMI (Glassmorphism) --- */
-        :root {
-            --primary: #3390ec;
-            --bg-color: #f3f4f6;
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --text-color: #1f2937;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #111827;
-                --card-bg: rgba(31, 41, 55, 0.8);
-                --text-color: #f9fafb;
-            }
-        }
-
+        /* --- DIZAYN (Telegram Mavzusi) --- */
         body {
-            background: var(--bg-color);
-            background-image: radial-gradient(circle at 10% 20%, rgba(51, 144, 236, 0.2) 0%, transparent 20%),
-                              radial-gradient(circle at 90% 80%, rgba(255, 100, 100, 0.15) 0%, transparent 20%);
-            color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            margin: 0;
+            background-color: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             padding: 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 ,h4 { text-align: center; margin-bottom: 25px; }
+
+        /* Inputlar Qutisi */
+        .input-group {
+            background-color: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
         }
-
-        .container { width: 100%; max-width: 380px; }
-
-        h2 {
-            font-weight: 800;
-            margin-bottom: 25px;
-            text-align: center;
-            font-size: 24px;
-            background: linear-gradient(90deg, #3390ec, #a855f7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .input-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 15px;
-            transition: transform 0.2s;
-        }
-
-        .input-card:focus-within { transform: scale(1.02); border-color: var(--primary); }
 
         label {
             font-size: 13px;
-            font-weight: 600;
-            opacity: 0.6;
-            display: block;
+            color: var(--tg-theme-hint-color, #888);
             margin-bottom: 8px;
-            text-transform: uppercase;
         }
 
-        .row { display: flex; align-items: center; justify-content: space-between; }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-        input {
-            width: 50%;
+        /* Raqam yozish joyi */
+        input[type="number"], input[type="text"] {
             background: transparent;
             border: none;
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--text-color);
+            font-size: 24px;
+            color: var(--tg-theme-text-color, #000);
+            width: 55%;
             outline: none;
-            padding: 0;
+            font-weight: bold;
         }
 
-        select {
-            width: 45%;
-            background: rgba(128, 128, 128, 0.1);
-            border: none;
-            border-radius: 12px;
-            padding: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-color);
-            outline: none;
+        /* Valyuta Tanlash Tugmasi */
+        .currency-selector {
+            display: flex;
+            align-items: center;
             cursor: pointer;
-            text-align: right; /* Bayroqlar o'ngda tursa chiroyli */
-            appearance: none;
+            background: rgba(0,0,0,0.05);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.2s;
         }
 
-        .swap-wrapper {
-            position: relative; height: 20px; display: flex; justify-content: center; align-items: center; z-index: 10;
+        .currency-selector:active { background: rgba(0,0,0,0.1); }
+        .flag-icon { font-size: 24px; margin-right: 8px; }
+
+        /* Swap (Almashtirish) Tugmasi */
+        .swap-container {
+            display: flex;
+            justify-content: center;
+            margin: -28px 0 12px 0;
+            z-index: 10;
+            position: relative;
         }
 
         .swap-btn {
-            background: var(--primary); color: white; border: none;
-            width: 45px; height: 45px; border-radius: 50%;
-            font-size: 22px; cursor: pointer;
-            box-shadow: 0 4px 15px rgba(51, 144, 236, 0.4);
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.3s;
+            background-color: var(--tg-theme-button-color, #3390ec);
+            color: var(--tg-theme-button-text-color, #fff);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
         }
 
-        #status { margin-top: 20px; font-weight: 600; font-size: 14px; opacity: 0.8; height: 20px; text-align: center; }
-        
-        /* Loading aylanasi */
-        .loader {
-            width: 14px; height: 14px; border: 2px solid var(--text-color);
-            border-bottom-color: transparent; border-radius: 50%;
-            display: inline-block; animation: rotation 1s linear infinite;
+        .swap-btn:active { transform: scale(0.9); }
+
+        /* --- MODAL OYNA (Qidiruv) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--tg-theme-bg-color, #fff);
+            animation: slideUp 0.3s ease-out;
         }
-        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @keyframes slideUp {
+            from {transform: translateY(100%);}
+            to {transform: translateY(0);}
+        }
+
+        .modal-content {
+            padding: 20px;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .close-btn {
+            font-size: 32px;
+            cursor: pointer;
+            color: var(--tg-theme-hint-color, #888);
+            line-height: 20px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 14px;
+            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            color: var(--tg-theme-text-color, #000);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .currency-list {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .currency-item {
+            padding: 15px 10px;
+            border-bottom: 1px solid var(--tg-theme-secondary-bg-color, #eee);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 17px;
+        }
+        
+        .currency-item:active { background-color: var(--tg-theme-secondary-bg-color, #f9f9f9); }
+
+        #status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--tg-theme-hint-color, #888);
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Currency Pro</h2>
+    <h2>Aylandi</h2>
+    <h4>💱Valyuta konvertori</h4>
 
-    <div class="input-card">
-        <label>Men beraman</label>
+    <div class="input-group">
+        <label>Men beraman:</label>
         <div class="row">
             <input type="number" id="amount" placeholder="0" oninput="calculate()">
-            <select id="from_currency" onchange="calculate()">
-                <option value="USD" selected>🇺🇸 USD</option>
-                <option value="EUR">🇪🇺 EUR</option>
-                <option value="RUB">🇷🇺 RUB</option>
-                <option value="UZS">🇺🇿 UZS</option>
-                <option value="GBP">🇬🇧 GBP</option>
-                <option value="CNY">🇨🇳 CNY</option>
-                <option value="KRW">🇰🇷 KRW</option>
-                <option value="JPY">🇯🇵 JPY</option>
-                <option value="TRY">🇹🇷 TRY</option>
-                <option value="KZT">🇰🇿 KZT</option>
-            </select>
+            
+            <div class="currency-selector" onclick="openModal('from')">
+                <span id="fromText"><span class="flag-icon">🇺🇸</span> USD</span> ▼
+            </div>
+            
+            <input type="hidden" id="from_currency" value="USD">
         </div>
     </div>
 
-    <div class="swap-wrapper">
+    <div class="swap-container">
         <button class="swap-btn" onclick="swapCurrencies()">⇅</button>
     </div>
 
-    <div class="input-card" style="margin-top: 15px;">
-        <label>Men olaman</label>
+    <div class="input-group">
+        <label>Men olaman (taxminan):</label>
         <div class="row">
             <input type="text" id="result" placeholder="0" readonly>
-            <select id="to_currency" onchange="calculate()">
-                <option value="UZS" selected>🇺🇿 UZS</option>
-                <option value="USD">🇺🇸 USD</option>
-                <option value="EUR">🇪🇺 EUR</option>
-                <option value="RUB">🇷🇺 RUB</option>
-                <option value="GBP">🇬🇧 GBP</option>
-                <option value="CNY">🇨🇳 CNY</option>
-                <option value="KRW">🇰🇷 KRW</option>
-            </select>
+            
+            <div class="currency-selector" onclick="openModal('to')">
+                <span id="toText"><span class="flag-icon">🇺🇿</span> UZS</span> ▼
+            </div>
+            
+            <input type="hidden" id="to_currency" value="UZS">
         </div>
     </div>
 
-    <div id="status"></div>
+    <p id="status"></p>
+</div>
+
+<div id="currencyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Valyutani tanlang</h3>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        
+        <input type="text" id="searchInput" placeholder="🔍 Qidirish (masalan: Yevro)" onkeyup="filterCurrencies()">
+        
+        <div class="currency-list" id="currencyList">
+            </div>
+    </div>
 </div>
 
 <script>
     let tg = window.Telegram.WebApp;
     tg.expand();
 
-    // Dark Mode avto aniqlash
-    if (tg.colorScheme === 'dark') {
-        document.documentElement.style.setProperty('--bg-color', '#111827');
-        document.documentElement.style.setProperty('--card-bg', 'rgba(31, 41, 55, 0.8)');
-        document.documentElement.style.setProperty('--text-color', '#f9fafb');
+    let activeSelector = null; // 'from' yoki 'to' ekanligini bilish uchun
+
+    // --- 1. Backenddan valyutalarni va bayroqlarni yuklash ---
+    async function loadCurrencies() {
+        let listContainer = document.getElementById("currencyList");
+        listContainer.innerHTML = "<div style='text-align:center; padding:20px;'>⏳ Yuklanmoqda...</div>";
+
+        try {
+            let response = await fetch('/api/currencies');
+            let currencies = await response.json();
+
+            listContainer.innerHTML = ""; // Tozalash
+
+            currencies.forEach(curr => {
+                let item = document.createElement("div");
+                item.className = "currency-item";
+                // Bayroq + Kod + Nom
+                item.innerHTML = `<span class="flag-icon">${curr.flag}</span> <b>${curr.code}</b> &nbsp; ${curr.name}`;
+                
+                // Bosganda bayroqni ham yuboramiz
+                item.onclick = () => selectCurrency(curr.code, curr.flag);
+                
+                listContainer.appendChild(item);
+            });
+        } catch (error) {
+            listContainer.innerHTML = "<div style='text-align:center; color:red;'>❌ Internet xatosi</div>";
+        }
     }
 
-    function swapCurrencies() {
-        let from = document.getElementById("from_currency");
-        let to = document.getElementById("to_currency");
+    // Sahifa ochilganda ishga tushirish
+    document.addEventListener("DOMContentLoaded", loadCurrencies);
+
+
+    // --- 2. Modal funksiyalari ---
+    function openModal(type) {
+        activeSelector = type;
+        document.getElementById("currencyModal").style.display = "block";
+        document.getElementById("searchInput").value = "";
+        filterCurrencies(); // Ro'yxatni tiklash
+        document.getElementById("searchInput").focus();
+    }
+
+    function closeModal() {
+        document.getElementById("currencyModal").style.display = "none";
+        activeSelector = null;
+    }
+
+
+    // --- 3. Valyuta tanlash ---
+    function selectCurrency(code, flag) {
+        // Ekranda ko'rinadigan matnni bayroq bilan yasaymiz
+        let htmlContent = `<span class="flag-icon">${flag}</span> ${code}`;
+
+        if (activeSelector === 'from') {
+            document.getElementById("from_currency").value = code;
+            document.getElementById("fromText").innerHTML = htmlContent;
+        } else if (activeSelector === 'to') {
+            document.getElementById("to_currency").value = code;
+            document.getElementById("toText").innerHTML = htmlContent;
+        }
         
-        // Qiymatlarni almashtirish
-        let temp = from.value;
-        from.value = to.value;
-        to.value = temp;
+        closeModal();
+        calculate(); // Darhol hisoblash
+    }
 
-        // Tugmani aylantirish
-        let btn = document.querySelector('.swap-btn');
-        btn.style.transform = "rotate(180deg)";
-        setTimeout(() => { btn.style.transform = "rotate(0deg)"; }, 300);
 
+    // --- 4. Qidiruv ---
+    function filterCurrencies() {
+        let input = document.getElementById("searchInput");
+        let filter = input.value.toUpperCase();
+        let list = document.getElementById("currencyList");
+        let items = list.getElementsByClassName("currency-item");
+
+        for (let i = 0; i < items.length; i++) {
+            let txtValue = items[i].innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                items[i].style.display = "flex";
+            } else {
+                items[i].style.display = "none";
+            }
+        }
+    }
+
+
+    // --- 5. Almashtirish (Swap) ---
+    function swapCurrencies() {
+        // 1. Yashirin qiymatlarni almashamiz
+        let fromInput = document.getElementById("from_currency");
+        let toInput = document.getElementById("to_currency");
+        
+        let tempVal = fromInput.value;
+        fromInput.value = toInput.value;
+        toInput.value = tempVal;
+
+        // 2. Ko'rinadigan HTMLni (bayroqlar bilan) almashamiz
+        let fromText = document.getElementById("fromText");
+        let toText = document.getElementById("toText");
+        
+        let tempHTML = fromText.innerHTML;
+        fromText.innerHTML = toText.innerHTML;
+        toText.innerHTML = tempHTML;
+
+        // 3. Hisoblash
         calculate();
     }
 
+
+    // --- 6. Hisoblash (Backend API) ---
     async function calculate() {
         let amount = document.getElementById("amount").value;
         let from = document.getElementById("from_currency").value;
         let to = document.getElementById("to_currency").value;
         let status = document.getElementById("status");
+        let resultInput = document.getElementById("result");
 
         if (!amount) {
-            document.getElementById("result").value = "";
-            status.innerHTML = "";
+            resultInput.value = "";
+            status.innerText = "";
             return;
         }
 
-        status.innerHTML = '<span class="loader"></span> Hisoblanmoqda...';
+        if (from === to) {
+            resultInput.value = amount;
+            return;
+        }
+
+        status.innerText = "⏳ ...";
 
         try {
             let response = await fetch('/api/convert', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ amount: amount, from_currency: from, to_currency: to })
+                body: JSON.stringify({ 
+                    amount: amount, 
+                    from_currency: from,
+                    to_currency: to 
+                })
             });
+
             let data = await response.json();
             
             if (data.error) {
-                status.style.color = "red";
-                status.innerText = data.error;
+                status.innerText = "❌ " + data.error;
             } else {
-                document.getElementById("result").value = data.result;
-                let rate = (parseFloat(data.result.replace(/,/g, '')) / amount).toFixed(2);
-                status.innerHTML = `Kurs: 1 ${from} = ${rate} ${to}`;
-                status.style.color = "var(--text-color)";
+                resultInput.value = data.result;
+                // Pastda kichkina qilib kursni ko'rsatamiz
+                let rate = (parseFloat(data.result.replace(/,/g, '')) / parseFloat(amount)).toFixed(2);
+                status.innerText = `Kurs: 1 ${from} ≈ ${rate} ${to}`;
             }
-        } catch (e) {
-            status.innerText = "Aloqa xatosi";
+        } catch (error) {
+            status.innerText = "❌ Aloqa xatosi";
         }
     }
 </script>
+
 </body>
 </html>
